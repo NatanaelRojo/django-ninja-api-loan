@@ -1,9 +1,19 @@
 from ninja import Router
 
 from loans import loan_service
-from loans.schemas import CreateLoanSchema, LoanSchema
+from loans.schemas import CreateLoanSchema, LoanDetailSchema, LoanSchema
 
 router = Router()
+
+
+@router.get("/loans", response=list[LoanDetailSchema])
+def list_loans(request, pending: bool = False) -> list[LoanDetailSchema]:
+    return loan_service.list_loans(only_pending=pending)
+
+
+@router.get("/member/{member_id}/history", response=list[LoanDetailSchema])
+def member_history(request, member_id: int) -> list[LoanDetailSchema]:
+    return loan_service.member_history(member_id)
 
 
 @router.post("/create", response=LoanSchema)
